@@ -38,9 +38,12 @@ main_pb2 = load_local_proto_module("main_pb2")
 AccountPersonalShow_pb2 = load_local_proto_module("AccountPersonalShow_pb2")
 
 # === Settings ===
-MAIN_KEY = base64.b64decode('WWcmdGMlREV1aDYlWmNeOA==')
-MAIN_IV = base64.b64decode('Nm95WkRyMjJFM3ljaGpNJQ==')
-RELEASEVERSION = os.getenv("RELEASE_VERSION", "OB55")
+# OB56 rotated the game-API payload AES key/IV and ReleaseVersion. The old
+# OB55 values now get HTTP 503/500 from GetPlayerPersonalShow, so player
+# info lookups fail even with valid JWTs. Env-overridable for next rotation.
+MAIN_KEY = base64.b64decode(os.getenv("MAIN_KEY_B64", "ND4hP0RNRio0VSs6VCQuNA=="))
+MAIN_IV = base64.b64decode(os.getenv("MAIN_IV_B64", "dHJ1MSplTiF0SUMuYn1qfg=="))
+RELEASEVERSION = os.getenv("RELEASE_VERSION", "OB56")
 USERAGENT = "Mozilla/5.0 (Linux; Android 15; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.7499.146 Mobile Safari/537.36"
 SUPPORTED_REGIONS = {"PK", "BR", "US", "SAC", "NA", "SG", "RU", "ID", "TW", "VN", "TH", "ME", "IND", "CIS", "BD", "EU"}
 MAX_RETRIES = 3  # Maximum number of retries for API requests
@@ -426,7 +429,7 @@ async def get_access_token(account: str):
     headers = {'User-Agent': USERAGENT, 'Connection': "Keep-Alive", 'Accept-Encoding': "gzip", 'Content-Type': "application/x-www-form-urlencoded"}
     
     async def fetch():
-        async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
+        async with httpx.AsyncClient( timeout=60.0) as client:
             resp = await client.post(url, content=payload, headers=headers)
             data = resp.json()
             access_token = data.get("access_token", "0")
@@ -456,7 +459,7 @@ async def create_jwt(region: str):
             url = f"https://jwt.tsunstudio.me/v1/auth/saeed?uid={uid}&password={password}"
 
             async def fetch_jwt():
-                async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
+                async with httpx.AsyncClient( timeout=60.0) as client:
                     resp = await client.get(url, timeout=30.0)
                     if resp.status_code == 200:
                         return resp.json()
@@ -629,7 +632,7 @@ async def GetAccountInformation(uid, unk, region, endpoint, custom_server_url=No
 
         async def make_request():
             try:
-                async with httpx.AsyncClient(verify=False, timeout=60.0) as client:
+                async with httpx.AsyncClient( timeout=60.0) as client:
                     resp = await client.post(server + endpoint, content=data_enc, headers=headers, timeout=30.0)
 
                     if resp.status_code == 429:  # Rate limited
