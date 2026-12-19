@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSun Info OB56 | Free Fire Tools</title>
+<meta name="description" content="Free Fire player info API (OB56) — account stats, rank, clan, pet and outfit data. Rust + Motion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="bg-mesh"></div>
+<div class="grid-overlay"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Dynamic Island -->
+<div class="island-wrap">
+  <div class="island" id="island" role="status" aria-live="polite">
+    <span class="island-dot" id="islandDot"></span>
+    <span class="island-text" id="islandText">TSun Info · OB56</span>
+    <span class="island-sub" id="islandSub"></span>
+  </div>
+</div>
+
+<header class="main-header">
+  <div class="brand">
+    <div class="brand-logo">🔥</div>
+    <div class="brand-text">TSun Info</div>
+    <div class="brand-badge">OB56</div>
+    <div class="brand-badge rust">Rust</div>
+  </div>
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-btn active" data-target="fullInfo">Player Info</button>
+    <button class="nav-btn" data-target="fullResponse">Full Response</button>
+    <button class="nav-btn" data-target="regionCheck">Region Check</button>
+    <button class="nav-btn" data-target="apiDoc">API Docs</button>
+    <span class="nav-pill" id="navPill"></span>
+  </nav>
+</header>
+
+<main>
+  <section id="fullInfo" class="tab-content active">
+    <div class="search-interface">
+      <h1 class="search-title">Player <span class="cycle-word" id="cycleWord">Intelligence</span></h1>
+      <p class="search-subtitle">Retrieve account stats, rank, social and outfit data.</p>
+      <form id="searchForm" class="input-group">
+        <select class="region-selector" id="regionGroup">
+          <option value="GLOBAL">🌍 GLOBAL</option>
+          <option value="IND">🇮🇳 IND</option>
+          <option value="OTHER">🌎 Other</option>
+        </select>
+        <input type="text" class="search-input" id="uid" placeholder="Enter Player UID..." required autocomplete="off" inputmode="numeric">
+        <button type="submit" class="action-btn">Analyze</button>
+      </form>
+      <button class="demo-btn" id="demoBtn" type="button">Try demo data</button>
+    </div>
+
+    <div id="cylinderSection" class="cylinder-section" hidden>
+      <h2 class="section-title">Player Cards</h2>
+      <p class="section-sub">Drag to spin the 3D cylinder</p>
+      <div class="cylinder-stage" id="cylinderStage">
+        <div class="cylinder" id="cylinder"></div>
+      </div>
+      <div class="cylinder-controls">
+        <button id="cylPrev" type="button">← Prev</button>
+        <button id="cylNext" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div id="results" class="results-grid" hidden></div>
+  </section>
+
+  <section id="fullResponse" class="tab-content">
+    <div class="search-interface">
+      <h1 class="search-title">Full API Response</h1>
+      <p class="search-subtitle">View the complete JSON response from the API.</p>
+      <form id="fullResponseForm" class="input-group">
+        <select class="region-selector" id="fullResponseRegionGroup">
+          <option value="GLOBAL">🌍 GLOBAL</option>
+          <option value="IND">🇮🇳 IND</option>
+          <option value="OTHER">🌎 Other</option>
+        </select>
+        <input type="text" class="search-input" id="fullResponseUid" placeholder="Enter Player UID..." required autocomplete="off" inputmode="numeric">
+        <button type="submit" class="action-btn">Fetch Data</button>
+      </form>
+    </div>
+    <div id="fullResponseResults" hidden>
+      <div class="data-card">
+        <div class="card-header">
+          <div class="card-title">📋 JSON Response</div>
+          <button id="copyJsonBtn" class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre id="jsonViewer" class="json-viewer"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="regionCheck" class="tab-content">
+    <div class="search-interface">
+      <h1 class="search-title">Region Locator</h1>
+      <p class="search-subtitle">Identify the server region for any account.</p>
+      <form id="regionForm" class="input-group">
+        <select class="region-selector" id="regionCheckRegionGroup">
+          <option value="GLOBAL">🌍 GLOBAL</option>
+          <option value="IND">🇮🇳 IND</option>
+          <option value="OTHER">🌎 Other</option>
+        </select>
+        <input type="text" class="search-input" id="regionUid" placeholder="Enter Player UID..." required autocomplete="off" inputmode="numeric">
+        <button type="submit" class="action-btn">Locate</button>
+      </form>
+    </div>
+    <div id="regionResults" hidden></div>
+  </section>
+
+  <section id="apiDoc" class="tab-content">
+    <div class="docs-container">
+      <div class="docs-head">
+        <h1 class="search-title">Developer API</h1>
+        <p class="search-subtitle">Integrate Free Fire OB56 data into your own applications.</p>
+      </div>
+      <div class="endpoint-block reveal">
+        <div class="endpoint-header"><span class="method get">GET</span><span class="path">/get?uid=12345678&amp;region_group=GLOBAL</span></div>
+        <div class="endpoint-body">
+          <p>Fetch comprehensive account information, including stats, guild data, and social info.</p>
+          <div class="info-row"><span class="info-label">Parameters</span><span class="info-value">uid (required), region_group (GLOBAL | IND | OTHER)</span></div>
+          <pre class="code-snippet">{
+  "AccountInfo": {
+    "AccountName": "PlayerName",
+    "AccountLevel": 75,
+    "AccountRegion": "PK",
+    "AccountLikes": 83077
+  },
+  "ClanInfo": { ... },
+  "PetInfo": { ... }
+}</pre>
+        </div>
+      </div>
+      <div class="endpoint-block reveal">
+        <div class="endpoint-header"><span class="method get">GET</span><span class="path">/region?uid=123456789&amp;region_group=GLOBAL</span></div>
+        <div class="endpoint-body">
+          <p>Quickly check the server region of a player.</p>
+          <pre class="code-snippet">{ "uid": "123456789", "region": "PK", "nickname": "PlayerName" }</pre>
+        </div>
+      </div>
+      <div class="endpoint-block reveal">
+        <div class="endpoint-header"><span class="method get">GET</span><span class="path">/health</span></div>
+        <div class="endpoint-body"><p>Service status and release version.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Dia-style spectrum scroll footer -->
+<footer class="dia-footer" id="diaFooter">
+  <div class="dia-footer-inner">
+    <h2 class="dia-title">Ready for a better lookup?</h2>
+    <p class="dia-sub">TSun Info · Rust backend · Motion animations · OB56</p>
+    <div class="dia-links">
+      <a href="https://t.me/saeedxdie" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://github.com/TSun-FreeFire" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://jwt.tsunstudio.me/" target="_blank" rel="noopener">JWT API</a>
+    </div>
+    <p class="dia-copy">DESIGNED AND BUILT BY TSUN STUDIO<br>COPYRIGHT © <span id="year"></span></p>
+  </div>
+  <div class="spectrum" id="spectrum" aria-hidden="true">
+    <div class="band b1"></div><div class="band b2"></div><div class="band b3"></div>
+    <div class="band b4"></div><div class="band b5"></div><div class="band b6"></div>
+  </div>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
