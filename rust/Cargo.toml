@@ -13,3 +13,4 @@ aes = "0.8"
 cbc = { version = "0.1", features = ["alloc"] }
 cipher = { version = "0.4", features = ["block-padding", "alloc"] }
 base64 = "0.22"
+tower-http = { version = "0.6", features = ["cors"] }

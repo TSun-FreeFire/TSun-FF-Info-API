@@ -22,6 +22,7 @@ use std::{
     time::{Duration, Instant},
 };
 use tokio::sync::Mutex;
+use tower_http::cors::{Any, CorsLayer};
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const STYLE_CSS: &str = include_str!("../static/style.css");
@@ -556,7 +557,15 @@ async fn main() {
         .route("/health", get(health))
         .route("/get", get(get_handler))
         .route("/region", get(region_handler))
-        .with_state(state);
+        .with_state(state)
+        // The level tracker dashboard fetches /get from a separate browser
+        // origin; this is a public read-only API, so allow cross-origin GET.
+        .layer(
+            CorsLayer::new()
+                .allow_origin(Any)
+                .allow_methods([axum::http::Method::GET])
+                .allow_headers(Any),
+        );
 
     let port: u16 = env_or("PORT", "8080").parse().unwrap_or(8080);
     let addr = format!("0.0.0.0:{port}");
